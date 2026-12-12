@@ -109,4 +109,5 @@ Le projet ajoute `noindex, nofollow` et refuse l’indexation dans `robots.txt`.
 
 N’activez un déploiement public qu’après accord explicite. Pour une diffusion privée, utilisez idéalement un hébergement avec protection par mot de passe ou une plateforme réservée aux invités.
 #   W i n a _ b i r t h d a y  
+ #   W i n a _ b i r t h d a y  
  
