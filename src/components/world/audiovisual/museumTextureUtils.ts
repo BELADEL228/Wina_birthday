@@ -4,6 +4,7 @@ import type { CropRect, MuseumMediaDescriptor } from '../../../data/extendedMedi
 function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
+    img.crossOrigin = 'anonymous'
     img.decoding = 'async'
     img.onload = () => resolve(img)
     img.onerror = () => reject(new Error(`Failed to decode image: ${src}`))

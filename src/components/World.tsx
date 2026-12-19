@@ -1,8 +1,12 @@
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MutableRefObject, RefObject } from 'react'
 import * as THREE from 'three'
 import { galleryTexturePaths } from './world/PhotorealisticGallery'
+import {
+  createMediaFallbackTexture,
+  loadProcessedMuseumTexture,
+} from './world/audiovisual/museumTextureUtils'
 import { MuseumEnvironment } from './world/pilot/MuseumEnvironment'
 import { VestibulePilot } from './world/pilot/VestibulePilot'
 import {
@@ -19,6 +23,7 @@ import { CloisterBridgeWing } from './world/wings/CloisterBridgeWing'
 import { IntimacyRotundaWing } from './world/wings/IntimacyRotundaWing'
 import type { MuseumMediaDescriptor } from '../data/extendedMedia'
 import { museumAudiovisual } from '../audio/museumAudiovisual'
+import { resolveMediaUrl } from '../data/mediaUrls'
 import {
   DOOR_GATES,
   EXTENDED_SPHERE_CAMERA,
@@ -76,8 +81,10 @@ function CameraRig({
   const { camera, gl } = useThree()
   const hover = useRef({ x: 0, y: 0 })
   const dragLook = useRef({ yaw: 0, pitch: 0 })
+  const smoothT = useRef(0)
   const freeSphereRef = useRef(inExtendedSphere)
-  freeSphereRef.current = inExtendedSphere
+  const onSpherePath = smoothT.current >= 1.69 && smoothT.current <= 1.86
+  freeSphereRef.current = inExtendedSphere || onSpherePath
 
   useEffect(() => {
     if (!inExtendedSphere) {
@@ -94,7 +101,6 @@ function CameraRig({
     lastY: 0,
     pointerId: null,
   })
-  const smoothT = useRef(0)
   const walkPhase = useRef(0)
   const targetPos = useMemo(() => new THREE.Vector3(-6.2, 1.62, 0), [])
   const targetLook = useMemo(() => new THREE.Vector3(0, 1.85, 0), [])
@@ -201,12 +207,14 @@ function CameraRig({
     }
 
     // Subtle human walking cadence when advancing along corridors and stairs
+    const onSphereCenter = inExtendedSphere || (smoothT.current >= 1.72 && smoothT.current <= 1.86)
+    freeSphereRef.current = onSphereCenter
     const tVelocity = Math.abs(smoothT.current - prevT) / Math.max(0.008, delta)
     const walkWeight = Math.min(1, tVelocity * 2.8)
     if (walkWeight > 0.02) {
       walkPhase.current += delta * (4.4 + walkWeight * 4.0)
-      // Ease free look gently back toward architectural axis while walking
-      if (!dragState.current.active) {
+      // Ease free look gently back toward architectural axis while walking (unless standing inside Sphere)
+      if (!dragState.current.active && !onSphereCenter) {
         dragLook.current.yaw = THREE.MathUtils.damp(dragLook.current.yaw, 0, 1.5, delta)
         dragLook.current.pitch = THREE.MathUtils.damp(dragLook.current.pitch, 0, 1.5, delta)
       }
@@ -217,7 +225,7 @@ function CameraRig({
     const basePitch = Math.asin(THREE.MathUtils.clamp(forwardVec.y, -0.92, 0.92))
 
     // Apply subtle walking head-bob orthogonally to walking axis
-    if (walkWeight > 0.02 && !inVideoAnnex && !inExtendedSphere) {
+    if (walkWeight > 0.02 && !inVideoAnnex && !onSphereCenter) {
       const bobY = Math.sin(walkPhase.current * 2) * 0.014 * walkWeight
       const bobSide = Math.cos(walkPhase.current) * 0.008 * walkWeight
       targetPos.y += bobY
@@ -225,11 +233,11 @@ function CameraRig({
       targetPos.z -= Math.sin(baseYaw) * bobSide
     }
 
-    const hoverYaw = isMobile || dragState.current.active || inExtendedSphere ? 0 : -hover.current.x * 0.1
-    const hoverPitch = isMobile || dragState.current.active || inExtendedSphere ? 0 : -hover.current.y * 0.07
+    const hoverYaw = isMobile || dragState.current.active || onSphereCenter ? 0 : -hover.current.x * 0.1
+    const hoverPitch = isMobile || dragState.current.active || onSphereCenter ? 0 : -hover.current.y * 0.07
 
     const totalYaw = baseYaw + dragLook.current.yaw + hoverYaw
-    const maxPitch = inExtendedSphere ? 1.24 : 0.85
+    const maxPitch = onSphereCenter ? 1.24 : 0.85
     const totalPitch = THREE.MathUtils.clamp(basePitch + dragLook.current.pitch + hoverPitch, -maxPitch, maxPitch)
     const cosP = Math.cos(totalPitch)
 
@@ -268,10 +276,38 @@ function IntimacyRotundaWingLoader({
   isMobile,
   ...props
 }: Omit<Parameters<typeof IntimacyRotundaWing>[0], 'portraitTexture'> & { isMobile: boolean }) {
-  const portraitTexture = useLoader(THREE.TextureLoader, '/media/photos/wina/wina-portrait-01.jpg')
+  const [portraitTexture, setPortraitTexture] = useState<THREE.Texture>(() =>
+    createMediaFallbackTexture('Pour toi, Wina', 'Chargement…'),
+  )
+
   useEffect(() => {
-    preparePhotoTexture(portraitTexture, isMobile ? 2 : 4)
-  }, [isMobile, portraitTexture])
+    let cancelled = false
+    void loadProcessedMuseumTexture(
+      {
+        id: 'rotunda-portrait-cover',
+        kind: 'photo',
+        category: 'wina',
+        src: resolveMediaUrl('photos/wina/wina-portrait-01.jpg'),
+        title: 'Pour toi, Wina',
+        caption: '',
+      },
+      isMobile ? 768 : 1024,
+    ).then((tex) => {
+      if (cancelled) {
+        tex.dispose()
+        return
+      }
+      setPortraitTexture((prev) => {
+        prev.dispose()
+        return tex
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isMobile])
+
+  useEffect(() => () => portraitTexture.dispose(), [portraitTexture])
 
   return <IntimacyRotundaWing {...props} portraitTexture={portraitTexture} />
 }
@@ -327,6 +363,7 @@ function MuseumScene({
 
   const [activeChapter, setActiveChapter] = useState(0)
   const [localReady, setLocalReady] = useState(false)
+  const [mountStage, setMountStage] = useState(0)
 
   const materials = useMemo(() => createMuseumMaterialLibrary(galleryTextures), [galleryTextures])
 
@@ -351,6 +388,23 @@ function MuseumScene({
     }
   }, [onSceneReady])
 
+  // Stagger mounting the remaining wings cleanly in the background (1 per 320ms) so every
+  // room is already built and GPU-ready before the visitor reaches it — zero transitions freezes.
+  useEffect(() => {
+    if (!localReady || mountStage >= 5) return
+    const timer = window.setTimeout(() => {
+      setMountStage((s) => Math.min(5, s + 1))
+    }, 320)
+    return () => window.clearTimeout(timer)
+  }, [localReady, mountStage])
+
+  // Ensure jumping directly to any chapter via Sommaire mounts that wing immediately
+  useEffect(() => {
+    if (!localReady) return
+    const needed = inExtendedSphere ? 2 : Math.min(5, activeChapter + 1)
+    if (mountStage < needed) setMountStage(needed)
+  }, [activeChapter, inExtendedSphere, localReady, mountStage])
+
   return (
     <>
       <MuseumEnvironment activeChapter={inExtendedSphere ? 1 : activeChapter} isMobile={isMobile} />
@@ -366,7 +420,7 @@ function MuseumScene({
         isMobile={isMobile}
       />
 
-      {activeChapter <= 1 && !inExtendedSphere && (
+      <group visible={activeChapter <= 1 && !inExtendedSphere}>
         <VestibulePilot
           materials={materials}
           doorOpen={doorsOpen.entrance}
@@ -377,69 +431,77 @@ function MuseumScene({
           onToggleUpperDoor={() => onToggleDoor('upperGlass')}
           onAdvanceStairs={onAdvanceStairs}
         />
+      </group>
+
+      {localReady && mountStage >= 1 && (
+        <group visible={activeChapter <= 2 || inExtendedSphere}>
+          <GalleryWing
+            materials={materials}
+            isMobile={isMobile}
+            exitDoorOpen={doorsOpen.galleryExit}
+            exitDoorAngleRef={doorAngles.galleryExit}
+            onToggleExitDoor={() => onToggleDoor('galleryExit')}
+            onInspectPhoto={onInspectPhoto}
+            onOpenVideoAnnex={onOpenVideoAnnex}
+            onOpenExtendedSphere={onOpenExtendedSphere}
+            onOpenArchiveModal={onOpenArchiveModal}
+            activeInZone={activeChapter === 1 && !inExtendedSphere}
+          />
+        </group>
       )}
 
-      {localReady && (activeChapter <= 2 || inExtendedSphere) && (
-        <GalleryWing
-          materials={materials}
-          isMobile={isMobile}
-          exitDoorOpen={doorsOpen.galleryExit}
-          exitDoorAngleRef={doorAngles.galleryExit}
-          onToggleExitDoor={() => onToggleDoor('galleryExit')}
-          onInspectPhoto={onInspectPhoto}
-          onOpenVideoAnnex={onOpenVideoAnnex}
-          onOpenExtendedSphere={onOpenExtendedSphere}
-          onOpenArchiveModal={onOpenArchiveModal}
-          activeInZone={activeChapter === 1 && !inExtendedSphere}
-        />
+      {localReady && mountStage >= 2 && (
+        <group visible={(activeChapter >= 1 && activeChapter <= 2) || inExtendedSphere}>
+          <SphericalExtendedGalleryWing
+            materials={materials}
+            isMobile={isMobile}
+            activeInSphere={inExtendedSphere || activeChapter === 1}
+            rotationPaused={spherePaused}
+            onSelectPhoto={(item) =>
+              onInspectPhoto({
+                title: item.title,
+                caption: item.caption,
+                src: item.src,
+                fallbackSrc: item.fallbackSrc,
+                rotateDeg: item.rotateDeg,
+                crop: item.crop,
+              })
+            }
+            onSelectVideo={onSelectSphereVideo}
+            onReturnToGallery={onReturnToGallery}
+          />
+        </group>
       )}
 
-      {localReady && (activeChapter === 1 || inExtendedSphere) && (
-        <SphericalExtendedGalleryWing
-          materials={materials}
-          isMobile={isMobile}
-          activeInSphere={inExtendedSphere}
-          rotationPaused={spherePaused}
-          onSelectPhoto={(item) =>
-            onInspectPhoto({
-              title: item.title,
-              caption: item.caption,
-              src: item.src,
-              fallbackSrc: item.fallbackSrc,
-              rotateDeg: item.rotateDeg,
-              crop: item.crop,
-            })
-          }
-          onSelectVideo={onSelectSphereVideo}
-          onReturnToGallery={onReturnToGallery}
-        />
+      {localReady && mountStage >= 3 && (
+        <group visible={!inExtendedSphere && activeChapter >= 1 && activeChapter <= 3}>
+          <NightReposoirWing
+            materials={materials}
+            bronzeDoorOpen={doorsOpen.bronzeReposoir}
+            bronzeDoorAngleRef={doorAngles.bronzeReposoir}
+            onToggleBronzeDoor={() => onToggleDoor('bronzeReposoir')}
+            activeInZone={activeChapter === 2}
+          />
+        </group>
       )}
 
-      {localReady && !inExtendedSphere && activeChapter >= 1 && activeChapter <= 3 && (
-        <NightReposoirWing
-          materials={materials}
-          bronzeDoorOpen={doorsOpen.bronzeReposoir}
-          bronzeDoorAngleRef={doorAngles.bronzeReposoir}
-          onToggleBronzeDoor={() => onToggleDoor('bronzeReposoir')}
-          activeInZone={activeChapter === 2}
-        />
+      {localReady && mountStage >= 4 && (
+        <group visible={!inExtendedSphere && activeChapter >= 2 && activeChapter <= 5}>
+          <CloisterBridgeWing
+            materials={materials}
+            selectedQuality={selectedQuality}
+            onQualitySelect={onQualitySelect}
+            intimacyDoorOpen={doorsOpen.intimacyWalnut}
+            intimacyDoorAngleRef={doorAngles.intimacyWalnut}
+            onToggleIntimacyDoor={() => onToggleDoor('intimacyWalnut')}
+            activeInCloister={activeChapter === 3}
+            activeOnBridge={activeChapter === 4}
+          />
+        </group>
       )}
 
-      {localReady && !inExtendedSphere && activeChapter >= 2 && activeChapter <= 5 && (
-        <CloisterBridgeWing
-          materials={materials}
-          selectedQuality={selectedQuality}
-          onQualitySelect={onQualitySelect}
-          intimacyDoorOpen={doorsOpen.intimacyWalnut}
-          intimacyDoorAngleRef={doorAngles.intimacyWalnut}
-          onToggleIntimacyDoor={() => onToggleDoor('intimacyWalnut')}
-          activeInCloister={activeChapter === 3}
-          activeOnBridge={activeChapter === 4}
-        />
-      )}
-
-      {localReady && !inExtendedSphere && activeChapter >= 3 && (
-        <Suspense fallback={null}>
+      {localReady && mountStage >= 5 && (
+        <group visible={!inExtendedSphere && activeChapter >= 3}>
           <IntimacyRotundaWingLoader
             isMobile={isMobile}
             materials={materials}
@@ -451,7 +513,7 @@ function MuseumScene({
             activeInIntimacy={activeChapter === 4}
             activeInRotunda={activeChapter === 5}
           />
-        </Suspense>
+        </group>
       )}
 
       <color attach="background" args={[activeChapter === 2 ? '#2b3656' : '#cfc7bc']} />

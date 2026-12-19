@@ -476,10 +476,6 @@ export function GalleryWing({
         opacity={activeInZone ? 0.048 : 0.015}
       />
 
-      {/* Gallery Daylight & Accent Lighting */}
-      <pointLight position={[23.2, floorY + 4.8, 0.8]} color="#fff0d8" intensity={activeInZone ? 16 : 3} distance={15} decay={2} />
-      <pointLight position={[32.8, floorY + 4.8, 0.8]} color="#fff0d8" intensity={activeInZone ? 16 : 3} distance={15} decay={2} />
-
       {/* ===================================================================
           INTERSECTION EST — CABINET DE PROJECTION / ANNEXE VIDÉO
           (X ∈ [37.5, 46.5], Z ∈ [-3.0, +5.5], Y = +4.80)
@@ -518,16 +514,16 @@ export function GalleryWing({
         pbr={walnutPbr}
         color="#38261b"
       />
-      {/* North, South (open portal to Extended Sphere at X ∈ [40.75, 43.25]) & East walls */}
+      {/* North, South (wide 3.2m open portal to Extended Sphere at X ∈ [40.4, 43.6]) & East walls */}
       <PbrBox size={[9.0, 4.2, 0.38]} position={[42.0, floorY + 2.1, -3.0]} pbr={walnutPbr} color="#453022" />
-      <PbrBox size={[3.25, 4.2, 0.38]} position={[39.125, floorY + 2.1, 5.5]} pbr={walnutPbr} color="#453022" />
-      <PbrBox size={[3.25, 4.2, 0.38]} position={[44.875, floorY + 2.1, 5.5]} pbr={walnutPbr} color="#453022" />
-      <PbrBox size={[2.5, 1.0, 0.38]} position={[42.0, floorY + 3.7, 5.5]} pbr={walnutPbr} color="#453022" />
+      <PbrBox size={[2.9, 4.2, 0.38]} position={[38.95, floorY + 2.1, 5.5]} pbr={walnutPbr} color="#453022" />
+      <PbrBox size={[2.9, 4.2, 0.38]} position={[45.05, floorY + 2.1, 5.5]} pbr={walnutPbr} color="#453022" />
+      <PbrBox size={[3.2, 0.55, 0.38]} position={[42.0, floorY + 3.925, 5.5]} pbr={walnutPbr} color="#453022" />
       <PbrBox size={[0.38, 4.2, 8.5]} position={[46.5, floorY + 2.1, 1.25]} pbr={walnutPbr} color="#3a271c" />
       {/* Acoustic vertical walnut slats along North & South sides (skipping South Sphere portal) */}
       {Array.from({ length: 14 }, (_, i) => {
         const sx = 38.4 + i * 0.56
-        const skipSouth = sx >= 40.45 && sx <= 43.55
+        const skipSouth = sx >= 40.2 && sx <= 43.8
         return (
           <group key={`slat-${i}`}>
             <PbrBox size={[0.07, 3.8, 0.08]} position={[sx, floorY + 2.0, -2.76]} pbr={walnutPbr} color="#5e402d" />
@@ -611,13 +607,6 @@ export function GalleryWing({
           brassPbr={brassPbr}
         />
       </group>
-      <pointLight
-        position={[42.0, floorY + 3.6, 1.1]}
-        color="#ffe6c7"
-        intensity={activeInZone ? 11 + videoCount * 0.2 : 2}
-        distance={12}
-        decay={2}
-      />
     </group>
   )
 }

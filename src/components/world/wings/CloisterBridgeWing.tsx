@@ -48,7 +48,7 @@ function createQualityPlateTexture(index: number, label: string, selected: boole
 
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 8
+  tex.anisotropy = 4
   return tex
 }
 
@@ -292,8 +292,6 @@ export function CloisterBridgeWing({
       {/* Recessed Travertine & Brass Audiovisual Installation (Salle 4 — Cloître) */}
       <ArchitecturalWallScreen roomId="cloister" materials={materials} />
 
-      <pointLight position={[-10.0, floorY + 4.3, 15.2]} color="#fff0db" intensity={activeInCloister ? 18 : 3} distance={18} decay={2} />
-
       {/* ===================================================================
           LE GRAND ATRIUM CENTRAL VIDE (X ∈ [-20.5, -10.0], Z ∈ [-2.0, 10.0], Y = -4.20 -> +14.0)
          =================================================================== */}
@@ -409,14 +407,7 @@ export function CloisterBridgeWing({
         swingDir={-1}
       />
 
-      <WallSconce position={[-10.25, 7.2, 4.0]} rotationY={-Math.PI / 2} brassPbr={brassPbr} intensity={activeOnBridge ? 7 : 1.5} />
-      <pointLight
-        position={[-15.2, 11.5, 4.0]}
-        color="#f6e7d4"
-        intensity={activeOnBridge ? 22 : 4}
-        distance={26}
-        decay={2}
-      />
+      <WallSconce position={[-10.25, 7.2, 4.0]} rotationY={-Math.PI / 2} brassPbr={brassPbr} intensity={7} />
     </group>
   )
 }

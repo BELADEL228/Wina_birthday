@@ -693,7 +693,7 @@ export function WallSconce({
   position,
   rotationY = 0,
   brassPbr,
-  intensity = 6,
+  intensity: _intensity = 6,
 }: {
   position: [number, number, number]
   rotationY?: number
@@ -717,16 +717,13 @@ export function WallSconce({
           roughness={0.24}
         />
       </mesh>
-      {/* Top & bottom warm diffusers */}
+      {/* Top & bottom warm emissive diffusers (scene lighting handled by fixed MuseumEnvironment pool) */}
       {([-1, 1] as const).map((dir) => (
         <mesh key={dir} position={[0, dir * 0.142, 0.065]}>
           <cylinderGeometry args={[0.036, 0.036, 0.01, 16]} />
-          <meshStandardMaterial color="#fff1d8" emissive="#ffd9a0" emissiveIntensity={1.8} />
+          <meshStandardMaterial color="#fff1d8" emissive="#ffd9a0" emissiveIntensity={1.85} />
         </mesh>
       ))}
-      {intensity >= 4 && (
-        <pointLight position={[0, 0, 0.24]} color="#ffe6c2" intensity={intensity} distance={7.5} decay={2} />
-      )}
     </group>
   )
 }

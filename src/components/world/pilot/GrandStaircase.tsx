@@ -320,7 +320,6 @@ export function GrandStaircase({
             <meshStandardMaterial color="#24211e" metalness={0.75} roughness={0.34} />
           </mesh>
         ))}
-        <pointLight position={[0, 0.4, 0.9]} color="#b48de8" intensity={5.5} distance={8.5} decay={2} />
       </group>
 
       {/* Landing sconce */}

@@ -41,14 +41,23 @@ const WAYPOINTS: Waypoint[] = [
   { t: 0.91, pos: [13.55, 4.8 + EYE_HEIGHT, -9.32], look: [17.5, 6.5, -9.1] },
   { t: 0.99, pos: [15.85, 4.8 + EYE_HEIGHT, -9.1], look: [17.5, 6.45, -9.1] },
 
-  // Chapter II: Couloir A -> Turn right -> Grande Galerie -> Exit Door
+  // Chapter II: Couloir A -> Grande Galerie -> Annexe -> Bridge -> Spherical Gallery 360 -> Exit Door
   { t: 1.1, pos: [19.4, 4.8 + EYE_HEIGHT, -9.1], look: [28.0, 6.55, -9.1] },
-  { t: 1.24, pos: [26.5, 4.8 + EYE_HEIGHT, -9.1], look: [26.5, 6.5, -3.0] },
-  { t: 1.38, pos: [26.5, 4.8 + EYE_HEIGHT, -4.4], look: [21.5, 6.7, 0.5] },
-  { t: 1.54, pos: [24.6, 4.8 + EYE_HEIGHT, 0.6], look: [19.4, 6.75, 1.0] },
-  { t: 1.68, pos: [31.0, 4.8 + EYE_HEIGHT, 1.0], look: [37.2, 6.75, 1.0] },
-  { t: 1.84, pos: [28.4, 4.8 + EYE_HEIGHT, 5.6], look: [27.0, 6.4, 9.0] },
-  { t: 1.98, pos: [27.0, 4.8 + EYE_HEIGHT, 7.5], look: [27.0, 6.3, 9.5] },
+  { t: 1.22, pos: [26.5, 4.8 + EYE_HEIGHT, -9.1], look: [26.5, 6.5, -3.0] },
+  { t: 1.34, pos: [26.5, 4.8 + EYE_HEIGHT, -4.4], look: [21.5, 6.7, 0.5] },
+  { t: 1.46, pos: [24.6, 4.8 + EYE_HEIGHT, 0.6], look: [19.4, 6.75, 1.0] },
+  { t: 1.54, pos: [31.5, 4.8 + EYE_HEIGHT, 1.0], look: [41.5, 6.75, 1.0] },
+  { t: 1.58, pos: [37.5, 4.8 + EYE_HEIGHT, 1.0], look: [42.0, 6.6, 3.0] },
+  { t: 1.62, pos: [42.0, 4.8 + EYE_HEIGHT, 1.4], look: [42.0, 6.5, 18.0] },
+  { t: 1.68, pos: [42.0, 4.8 + EYE_HEIGHT, 12.5], look: [42.0, 6.5, 26.5] },
+  { t: 1.74, pos: [42.0, 4.8 + EYE_HEIGHT, 26.5], look: [42.0, 6.5, 35.5] },
+  { t: 1.79, pos: [42.0, 4.8 + EYE_HEIGHT, 26.5], look: [50.8, 6.5, 26.5] },
+  { t: 1.84, pos: [42.0, 4.8 + EYE_HEIGHT, 26.5], look: [33.2, 6.5, 26.5] },
+  { t: 1.89, pos: [42.0, 4.8 + EYE_HEIGHT, 12.5], look: [42.0, 6.4, 1.4] },
+  { t: 1.93, pos: [42.0, 4.8 + EYE_HEIGHT, 1.4], look: [37.5, 6.4, 1.0] },
+  { t: 1.95, pos: [37.5, 4.8 + EYE_HEIGHT, 1.0], look: [30.0, 6.4, 4.5] },
+  { t: 1.97, pos: [30.0, 4.8 + EYE_HEIGHT, 5.2], look: [27.0, 6.4, 9.0] },
+  { t: 1.99, pos: [27.0, 4.8 + EYE_HEIGHT, 7.5], look: [27.0, 6.3, 9.5] },
 
   // Chapter III: Couloir B -> 9m Descent -> Turn -> Bronze Door -> Reposoir 21:00 -> Ascent
   { t: 2.08, pos: [27.0, 4.8 + EYE_HEIGHT, 10.6], look: [27.0, 3.8, 17.5] },
@@ -214,11 +223,30 @@ export function getMuseumZoneInfo(
       pendingDoor: null,
     }
   }
-  if (t < 1.94) {
+  if (t < 1.65) {
     return {
       code: 'CHAPITRE II · GRANDE GALERIE',
       title: 'The Little Moments',
       hint: 'Touchez un tirage pour l’agrandir · Accès Annexe & Sphère Étendue',
+      pendingDoor: null,
+      inGallery: true,
+    }
+  }
+  if (t < 1.91) {
+    return {
+      code: 'GALERIE ÉTENDUE · SPHÈRE 360°',
+      title: 'La Sphère des Souvenirs',
+      hint: 'Glissez pour regarder tout autour · Touchez une photo ou vidéo',
+      pendingDoor: null,
+      inGallery: true,
+      inExtendedSphere: true,
+    }
+  }
+  if (t < 1.95) {
+    return {
+      code: 'CHAPITRE II · RETOUR GALERIE',
+      title: 'Vers la Sortie de la Galerie',
+      hint: 'Poursuivez vers la porte de la Descente',
       pendingDoor: null,
       inGallery: true,
     }

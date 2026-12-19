@@ -44,6 +44,7 @@ class MuseumAudiovisualEngine {
   private pendingRestoreTime: number | null = null
   private wasPlayingBeforeSuspend = false
   private activationSeq = 0
+  private loadDebounceTimer = 0
   private fadeRaf = 0
   private currentGain = 0
 
@@ -201,6 +202,7 @@ class MuseumAudiovisualEngine {
   private transitionToRoom(nextRoomId: RoomInstallationId | null): void {
     const seq = ++this.activationSeq
     window.cancelAnimationFrame(this.fadeRaf)
+    window.clearTimeout(this.loadDebounceTimer)
 
     const video = this.ensureVideoElement()
     const prevId = this.activeRoomId
@@ -236,15 +238,19 @@ class MuseumAudiovisualEngine {
       room.exitBehavior === 'pause' ? (this.savedPositions.get(nextRoomId) ?? 0) : 0
 
     this.status = 'loading'
-    video.loop = room.loop
-    video.muted = this.muted
-    video.volume = 0
-    this.currentGain = 0
-    video.src = room.videoPath
-    video.load()
     this.emit()
 
-    void this.playActiveVideo(seq)
+    // Short 160ms settle debounce avoids starting & aborting large MP4 network requests while passing through corridors
+    this.loadDebounceTimer = window.setTimeout(() => {
+      if (seq !== this.activationSeq || !this.video) return
+      this.video.loop = room.loop
+      this.video.muted = this.muted
+      this.video.volume = 0
+      this.currentGain = 0
+      this.video.src = room.videoPath
+      this.video.load()
+      void this.playActiveVideo(seq)
+    }, 160)
   }
 
   private async playActiveVideo(seq: number): Promise<void> {
@@ -364,6 +370,7 @@ class MuseumAudiovisualEngine {
 
   stopAll(): void {
     ++this.activationSeq
+    window.clearTimeout(this.loadDebounceTimer)
     window.cancelAnimationFrame(this.fadeRaf)
     if (this.video) {
       if (this.activeRoomId && this.video.currentTime > 0.25) {

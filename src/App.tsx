@@ -12,6 +12,7 @@ import { memories, qualities, type ChapterId } from './data/content'
 import { galleryChairPath, galleryTexturePaths } from './components/world/museumAssets'
 import { InspectedPhotoModal, SphereVideoPlayerModal } from './components/SphereMediaModals'
 import type { MuseumMediaDescriptor } from './data/extendedMedia'
+import { resolveMediaUrl } from './data/mediaUrls'
 import { DOOR_GATES, type DoorKey, type MuseumZoneInfo } from './components/world/museumPath'
 import type { GalleryInspectionItem } from './components/world/wings/GalleryWing'
 
@@ -276,8 +277,15 @@ export default function App() {
   function openExtendedSphereFromMenu() {
     setMenuOpen(false)
     setInVideoAnnex(false)
-    stepMuseumProgress(1.54)
     setInExtendedSphere(true)
+    if (mainRef.current) {
+      const sections = Array.from(mainRef.current.querySelectorAll<HTMLElement>('.chapter'))
+      const starts = sections.map((s) => s.getBoundingClientRect().top + window.scrollY)
+      if (starts.length > 2) {
+        const y = starts[1] + (starts[2] - starts[1]) * 0.76
+        window.scrollTo({ top: y, behavior: 'auto' })
+      }
+    }
   }
 
   function toggleQuality(index: number) {
@@ -324,7 +332,7 @@ export default function App() {
       {!loaded && (
         <div ref={introRef} className="loading-screen" role="dialog" aria-modal="true" aria-label="Introduction">
           <div className="intro-photo-wrap" aria-hidden="true">
-            <img className="intro-photo" src="/media/photos/wina/wina-portrait-02.jpg" alt="" />
+            <img className="intro-photo" src={resolveMediaUrl('photos/wina/wina-portrait-02.jpg')} alt="" />
           </div>
           <div className="loading-mark" aria-hidden="true">W</div>
           <p className="intro-title">WINA: BEYOND WORDS</p>
@@ -414,9 +422,14 @@ export default function App() {
                 <button
                   type="button"
                   className="wayfinding-btn primary"
-                  onClick={() => setInExtendedSphere(false)}
+                  onClick={() => {
+                    setInExtendedSphere(false)
+                    if (routePositionRef.current >= 1.65 && routePositionRef.current < 1.91) {
+                      stepMuseumProgress(1.96)
+                    }
+                  }}
                 >
-                  ← Galerie
+                  Poursuivre →
                 </button>
                 <button
                   type="button"

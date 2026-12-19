@@ -1,4 +1,5 @@
 import type * as THREE from 'three'
+import { resolveMediaUrl } from './mediaUrls'
 
 export type RoomInstallationId =
   | 'vestibule'
@@ -45,7 +46,7 @@ export interface RoomInstallationConfig {
 }
 
 function audioVideoUrl(fileName: string): string {
-  return `/media/audio/${encodeURIComponent(fileName)}`
+  return resolveMediaUrl(`audio/${fileName}`)
 }
 
 /**

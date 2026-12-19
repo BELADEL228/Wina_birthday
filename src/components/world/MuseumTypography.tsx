@@ -53,23 +53,25 @@ export function ReliefText({
 
 export function createMuseumLetterTexture() {
   const canvas = document.createElement('canvas')
-  canvas.width = 1536
-  canvas.height = 2048
+  canvas.width = 1024
+  canvas.height = 1365
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Impossible de composer la lettre du musée.')
 
+  context.scale(1024 / 1536, 1365 / 2048)
+
   context.fillStyle = '#e9dfcf'
-  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.fillRect(0, 0, 1536, 2048)
   context.strokeStyle = '#b5966d'
   context.lineWidth = 3
-  context.strokeRect(54, 54, canvas.width - 108, canvas.height - 108)
+  context.strokeRect(54, 54, 1536 - 108, 2048 - 108)
   context.fillStyle = '#71543a'
   context.font = '56px Georgia, serif'
   context.fillText('À toi, Wina.', 112, 150)
 
   context.fillStyle = '#342a21'
   context.font = '28px Georgia, serif'
-  const maxWidth = canvas.width - 224
+  const maxWidth = 1536 - 224
   const lineHeight = 38
   let y = 228
 

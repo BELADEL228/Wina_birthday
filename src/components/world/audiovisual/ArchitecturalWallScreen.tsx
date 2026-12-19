@@ -10,50 +10,49 @@ function createStandbyTexture(
   statusLabel: string,
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas')
-  canvas.width = 1024
-  canvas.height = 576
+  canvas.width = 512
+  canvas.height = 288
   const ctx = canvas.getContext('2d')!
 
-  const bgGrad = ctx.createLinearGradient(0, 0, 1024, 576)
+  const bgGrad = ctx.createLinearGradient(0, 0, 512, 288)
   bgGrad.addColorStop(0, '#181412')
   bgGrad.addColorStop(1, '#100e0d')
   ctx.fillStyle = bgGrad
-  ctx.fillRect(0, 0, 1024, 576)
+  ctx.fillRect(0, 0, 512, 288)
 
-  // Subtle architectural double hairline border
   ctx.strokeStyle = 'rgba(198, 164, 121, 0.45)'
-  ctx.lineWidth = 2
-  ctx.strokeRect(32, 32, 960, 512)
+  ctx.lineWidth = 1.5
+  ctx.strokeRect(16, 16, 480, 256)
   ctx.strokeStyle = 'rgba(198, 164, 121, 0.16)'
-  ctx.strokeRect(46, 46, 932, 484)
+  ctx.strokeRect(23, 23, 466, 242)
 
   ctx.fillStyle = '#c6a479'
-  ctx.font = '600 20px Inter, "Segoe UI", sans-serif'
-  ctx.fillText(`INSTALLATION ${room.roomNumber} · ${room.roomTitle.toUpperCase()}`, 76, 118)
+  ctx.font = '600 10px Inter, "Segoe UI", sans-serif'
+  ctx.fillText(`INSTALLATION ${room.roomNumber} · ${room.roomTitle.toUpperCase()}`, 38, 59)
 
   ctx.fillStyle = '#efe7da'
-  ctx.font = '400 50px Georgia, serif'
-  ctx.fillText(room.installationTitle, 76, 198)
+  ctx.font = '400 25px Georgia, serif'
+  ctx.fillText(room.installationTitle, 38, 99)
 
-  // Minimalist acoustic wave motif
   ctx.strokeStyle = 'rgba(198, 164, 121, 0.55)'
-  ctx.lineWidth = 2.5
+  ctx.lineWidth = 1.5
   for (let i = 0; i < 28; i += 1) {
-    const x = 78 + i * 20
-    const amp = 8 + Math.abs(Math.sin(i * 0.55)) * 28
+    const x = 39 + i * 10
+    const amp = 4 + Math.abs(Math.sin(i * 0.55)) * 14
     ctx.beginPath()
-    ctx.moveTo(x, 322 - amp)
-    ctx.lineTo(x, 322 + amp)
+    ctx.moveTo(x, 161 - amp)
+    ctx.lineTo(x, 161 + amp)
     ctx.stroke()
   }
 
   ctx.fillStyle = 'rgba(238, 229, 214, 0.72)'
-  ctx.font = '400 24px Georgia, serif'
-  ctx.fillText(statusLabel, 76, 468)
+  ctx.font = '400 12px Georgia, serif'
+  ctx.fillText(statusLabel, 38, 234)
 
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 4
+  tex.minFilter = THREE.LinearFilter
+  tex.magFilter = THREE.LinearFilter
   return tex
 }
 
@@ -185,17 +184,6 @@ export function ArchitecturalWallScreen({
         <boxGeometry args={[width * 0.48, 0.032, 0.14]} />
         <meshStandardMaterial map={brassPbr.map} metalness={0.93} roughness={0.22} />
       </mesh>
-
-      {/* Subtle dynamic ambient glow cast onto the room only when this installation is active */}
-      {isActive && (
-        <pointLight
-          position={[0, 0.1, 1.05]}
-          color={isPlayingHere ? '#fff0d8' : '#e6d8c5'}
-          intensity={isPlayingHere ? 4.2 : 1.8}
-          distance={7.5}
-          decay={2}
-        />
-      )}
     </group>
   )
 }

@@ -260,15 +260,6 @@ export function RealisticGardenTree({
           />
         </instancedMesh>
       </group>
-
-      {/* Warm botanical uplight hidden inside planter illuminating underside of branches & leaves */}
-      <pointLight
-        position={[-0.3, 0.6, 0.3]}
-        color="#ffe2b5"
-        intensity={activeInZone ? 9.5 : 1.5}
-        distance={11}
-        decay={2}
-      />
     </group>
   )
 }

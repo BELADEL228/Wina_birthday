@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from './mediaUrls'
+
 export type MediaCategory = 'entourage' | 'friends' | 'group' | 'together' | 'wina' | 'video-memory'
 
 export interface CropRect {
@@ -27,8 +29,7 @@ export interface MainGalleryPlacement {
 }
 
 function mediaUrl(relPath: string): string {
-  const parts = relPath.split('/').map((seg) => encodeURIComponent(seg))
-  return `/media/${parts.join('/')}`
+  return resolveMediaUrl(relPath)
 }
 
 /**

@@ -115,11 +115,10 @@ function StraightStairRun({
 function GardenBollardLight({
   position,
   brassPbr,
-  activeInZone,
 }: {
   position: [number, number, number]
   brassPbr: MuseumMaterialLibrary['brass']
-  activeInZone: boolean
+  activeInZone?: boolean
 }) {
   return (
     <group position={position}>
@@ -130,19 +129,12 @@ function GardenBollardLight({
       </mesh>
       <mesh position={[0, 0.64, 0]}>
         <cylinderGeometry args={[0.058, 0.058, 0.08, 16]} />
-        <meshStandardMaterial color="#fff3dc" emissive="#ffd89e" emissiveIntensity={1.6} />
+        <meshStandardMaterial color="#fff3dc" emissive="#ffd89e" emissiveIntensity={1.7} />
       </mesh>
       <mesh position={[0, 0.69, 0]} castShadow>
         <cylinderGeometry args={[0.068, 0.068, 0.03, 16]} />
         <meshStandardMaterial map={brassPbr.map} metalness={0.94} roughness={0.22} />
       </mesh>
-      <pointLight
-        position={[0, 0.68, 0]}
-        color="#ffdba6"
-        intensity={activeInZone ? 3.8 : 0.6}
-        distance={6.5}
-        decay={2}
-      />
     </group>
   )
 }
@@ -322,7 +314,6 @@ export function NightReposoirWing({
         <planeGeometry args={[0.42, 12.2]} />
         <meshBasicMaterial color="#b48fe8" toneMapped={false} />
       </mesh>
-      <pointLight position={[27.0, 4.5, 29.0]} color="#c4a6ed" intensity={activeInZone ? 7 : 1.5} distance={14} decay={2} />
 
       <StraightStairRun
         count={24}
@@ -457,15 +448,8 @@ export function NightReposoirWing({
           </mesh>
           <mesh position={[0, 2.22, 0]}>
             <cylinderGeometry args={[0.24, 0.3, 0.32, 24, 1, true]} />
-            <meshStandardMaterial color="#f5ebda" emissive="#ffdba4" emissiveIntensity={1.0} side={THREE.DoubleSide} />
+            <meshStandardMaterial color="#f5ebda" emissive="#ffdba4" emissiveIntensity={1.1} side={THREE.DoubleSide} />
           </mesh>
-          <pointLight
-            position={[0, 2.0, 0]}
-            color="#ffe0ad"
-            intensity={activeInZone ? 14 : 2.5}
-            distance={14}
-            decay={2}
-          />
         </group>
       </group>
 
@@ -552,15 +536,6 @@ export function NightReposoirWing({
         width={4.1}
         height={2.35}
         brassPbr={brassPbr}
-      />
-
-      {/* Overhead Evening Courtyard Fill Light */}
-      <pointLight
-        position={[7.8, 5.6, 26.8]}
-        color="#e6e0f8"
-        intensity={activeInZone ? 16 : 3}
-        distance={24}
-        decay={2}
       />
 
       {/* ===================================================================
@@ -710,14 +685,7 @@ export function NightReposoirWing({
       {/* Warm brass sconces & stairwell lighting along the full climb */}
       <WallSconce position={[-3.2, -1.5, 28.76]} rotationY={Math.PI} brassPbr={brassPbr} intensity={activeInZone ? 6.5 : 1.5} />
       <WallSconce position={[-11.03, 2.25, 24.85]} rotationY={Math.PI / 2} brassPbr={brassPbr} intensity={activeInZone ? 7.5 : 1.5} />
-      <WallSconce position={[-7.2, 4.6, 20.74]} rotationY={0} brassPbr={brassPbr} intensity={activeInZone ? 6.5 : 1.5} />
-      <pointLight
-        position={[-6.5, 8.8, 24.75]}
-        color="#ffefd6"
-        intensity={activeInZone ? 16 : 3}
-        distance={22}
-        decay={2}
-      />
+      <WallSconce position={[-7.2, 4.6, 20.74]} rotationY={0} brassPbr={brassPbr} intensity={6.5} />
     </group>
   )
 }

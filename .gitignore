@@ -20,3 +20,13 @@ dist-ssr/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Large media files hosted on Cloudinary (kept locally on disk)
+*.mp4
+*.MP4
+*.HEIC
+public/media/audio/
+public/media/videos/
+public/media/photos/
+public/media/IMG_*
+public/media/WhatsApp*

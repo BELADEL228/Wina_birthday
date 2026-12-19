@@ -96,6 +96,7 @@ export function LetterReadingPanel({ onClose, playCoverSnap = false }: LetterRea
     let fadeTimer = 0
 
     const img = new Image()
+    img.crossOrigin = 'anonymous'
     img.src = portraitSrc
 
     img.onload = () => {

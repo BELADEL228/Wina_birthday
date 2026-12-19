@@ -150,9 +150,9 @@ function CurvedSpherePanel({
           map={texture}
           emissive="#ffffff"
           emissiveMap={texture}
-          emissiveIntensity={hovered ? 0.56 : 0.36}
-          roughness={0.28}
-          metalness={0.05}
+          emissiveIntensity={hovered ? 0.72 : 0.52}
+          roughness={0.26}
+          metalness={0.04}
         />
       </mesh>
     </group>
@@ -327,11 +327,13 @@ export function SphericalExtendedGalleryWing({
         setTextures({ ...texturesRef.current })
       }
 
-      // Sequentially extract 1 frozen frame at a time for the 9 new videos when entering sphere
+      // Sequentially extract 1 frozen frame at a time with gentle 240ms spacing when entering sphere
       if (!activeInSphere) return
       for (const item of SPHERE_UPPER_VIDEOS) {
         if (cancelled) return
         if (texturesRef.current[item.id]) continue
+        await new Promise<void>((r) => window.setTimeout(r, 240))
+        if (cancelled) return
         const tex = await extractSingleVideoPosterTexture(item, maxPosterDim, PANEL_ASPECT)
         if (cancelled) {
           tex.dispose()
@@ -405,9 +407,18 @@ export function SphericalExtendedGalleryWing({
         </group>
       ))}
       {/* Travertine portal piers & lintel framing the Annex -> Extended Sphere Belvedere entrance */}
-      <PbrBox size={[0.36, 3.6, 0.42]} position={[40.55, FLOOR_Y + 1.8, 5.5]} pbr={travertinePbr} color="#dfd3c0" />
-      <PbrBox size={[0.36, 3.6, 0.42]} position={[43.45, FLOOR_Y + 1.8, 5.5]} pbr={travertinePbr} color="#dfd3c0" />
-      <PbrBox size={[3.26, 0.36, 0.44]} position={[42.0, FLOOR_Y + 3.42, 5.5]} pbr={travertinePbr} color="#dfd3c0" />
+      <PbrBox size={[0.36, 3.65, 0.44]} position={[40.25, FLOOR_Y + 1.825, 5.5]} pbr={travertinePbr} color="#dfd3c0" />
+      <PbrBox size={[0.36, 3.65, 0.44]} position={[43.75, FLOOR_Y + 1.825, 5.5]} pbr={travertinePbr} color="#dfd3c0" />
+      <PbrBox size={[3.86, 0.34, 0.46]} position={[42.0, FLOOR_Y + 3.55, 5.5]} pbr={travertinePbr} color="#dfd3c0" />
+      {/* Sculpted Travertine & Brass Circular Portal Ring where Bridge enters Sphere (Z = 15.1) */}
+      <mesh position={[42.0, FLOOR_Y + 2.0, 15.15]}>
+        <torusGeometry args={[2.15, 0.14, 14, 48]} />
+        <meshStandardMaterial map={travertinePbr.map} color="#e5dac7" roughness={0.55} />
+      </mesh>
+      <mesh position={[42.0, FLOOR_Y + 2.0, 15.2]}>
+        <torusGeometry args={[1.98, 0.035, 10, 48]} />
+        <meshStandardMaterial map={brassPbr.map} metalness={0.94} roughness={0.22} />
+      </mesh>
 
       {/* ===================================================================
           CENTRAL FLOATING OBSERVATION PLATFORM INSIDE THE SPHERE (CENTER [42.0, 4.80, 26.5])
@@ -577,22 +588,6 @@ export function SphericalExtendedGalleryWing({
           fallbackTex={fallbackTex}
           brassPbr={brassPbr}
           onSelect={onSelectVideo}
-        />
-
-        {/* Balanced Indirect Architectural Sphere Illumination */}
-        <pointLight
-          position={[0, 7.2, 0]}
-          color="#ffefd6"
-          intensity={activeInSphere ? 32 : 5}
-          distance={26}
-          decay={1.6}
-        />
-        <pointLight
-          position={[0, -3.2, 0]}
-          color="#e8dcc8"
-          intensity={activeInSphere ? 12 : 2}
-          distance={22}
-          decay={1.8}
         />
       </group>
     </group>

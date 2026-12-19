@@ -202,7 +202,6 @@ function RotundaLecternAndLetter({
   const dissolveRef = useRef(0)
   const beamStrengthRef = useRef(0.32)
   const openTimerRef = useRef<number | null>(null)
-  const leftLightRef = useRef<THREE.PointLight>(null)
   const letterTex = useMemo(createMuseumLetterTexture, [])
 
   useEffect(() => () => letterTex.dispose(), [letterTex])
@@ -348,10 +347,6 @@ function RotundaLecternAndLetter({
     particleMaterial.uniforms.uDissolve.value = dissolveRef.current
     particleMaterial.uniforms.uBeam.value = beamStrengthRef.current
     beamMaterial.uniforms.uOpacity.value = activeInZone ? 0.08 + beamStrengthRef.current * 0.15 : 0.02
-
-    if (leftLightRef.current) {
-      leftLightRef.current.intensity = activeInZone ? 5 + beamStrengthRef.current * 14 : 1.5
-    }
   })
 
   function handleTrigger() {
@@ -433,23 +428,7 @@ function RotundaLecternAndLetter({
         >
           <cylinderGeometry args={[0.16, 1.55, beamTransform.length, 32, 1, true]} />
         </mesh>
-        <pointLight
-          ref={leftLightRef}
-          position={[-1.75, 1.05, 0.9]}
-          color="#ffe6b5"
-          intensity={activeInZone ? 9 : 1.5}
-          distance={9}
-          decay={2}
-        />
       </group>
-
-      <pointLight
-        position={[2.4, 3.8, 0]}
-        color="#fff1d8"
-        intensity={activeInZone ? 15 : 3}
-        distance={14}
-        decay={2}
-      />
     </group>
   )
 }
@@ -548,7 +527,6 @@ export function IntimacyRotundaWing({
         <planeGeometry args={[0.42, 3.5]} />
         <meshBasicMaterial color="#9e78db" toneMapped={false} />
       </mesh>
-      <pointLight position={[-15.6, floorY + 2.4, -10.9]} color="#b48de8" intensity={activeInIntimacy ? 4.5 : 1} distance={8} decay={2} />
 
       {/* Low walnut & linen architectural sofa */}
       <group position={[-16.2, floorY, -10.3]}>
@@ -732,14 +710,6 @@ export function IntimacyRotundaWing({
         onRevealLetter={onRevealLetter}
         materials={materials}
         activeInZone={activeInRotunda}
-      />
-
-      <pointLight
-        position={[-31.5, floorY + 10.5, -7.0]}
-        color="#ffefd6"
-        intensity={activeInRotunda ? 28 : 4}
-        distance={26}
-        decay={2}
       />
     </group>
   )
